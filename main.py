@@ -4,11 +4,11 @@ F=[((i%4)*2+i//4%2,i//4)for i in range(32)]
 X={c:i for i,c in enumerate(F)}
 M=[(7-i//4)*4+3-i%4 for i in range(32)]
 N=[[(X.get((f+a,r+b)),X.get((f+2*a,r+2*b)))for a,b in((1,1),(1,-1),(-1,1),(-1,-1))]for f,r in F]
-PM=[6*(i//4)+(4 if 2<=F[i][0]<=5 else 0)+(3 if i//4==0 else 0)for i in range(32)]
-PK=[4 if 2<=F[i][0]<=5 and 2<=i//4<=5 else 0 for i in range(32)]
+PM=[6*(i//4)+(4 if 2<=F[i][0]<=5 else 0)+(15 if i//4==0 else 0)+(20 if i//4==6 else 0)for i in range(32)]
+PK=[10 if 2<=F[i][0]<=5 and 2<=i//4<=5 else 0 for i in range(32)]
 V={'.':0,'b':1,'B':2,'w':-1,'W':-2}
-TT={}
-ND=0;LM=12000
+TT={};K={}
+ND=0;LM=20000
 class E(Exception):pass
 def J(b,i,p,s,h,c,o):
  g=0
@@ -40,14 +40,14 @@ def ev(b):
   if p:
    n+=1
    if p==1:t+=100+PM[i]
-   elif p==2:t+=140+PK[i]
+   elif p==2:t+=170+PK[i]
    elif p==-1:t-=100+PM[M[i]]
-   elif p==-2:t-=140+PK[M[i]]
+   elif p==-2:t-=170+PK[M[i]]
  return t+t*(24-n)//48 if n<24 else t
 def qs(b,s,a,be):
  global ND;ND+=1
  if ND>LM:raise E
- v=s*ev(b)
+ v=s*ev(b)+4
  if v>=be:return be
  if v>a:a=v
  m=gen(b,s)
@@ -61,9 +61,9 @@ def qs(b,s,a,be):
 def sr(b,s,d,a,be):
  global ND;ND+=1
  if ND>LM:raise E
- k=(tuple(b),s,d);e=TT.get(k)
- if e:
-  v,f,mv=e
+ k=(tuple(b),s);e=TT.get(k)
+ if e and e[3]>=d:
+  v,f,mv,_=e
   if f==0:return v
   if f==1:a=max(a,v)
   else:be=min(be,v)
@@ -72,21 +72,22 @@ def sr(b,s,d,a,be):
  if not m:return-9999-d
  if d<=0:return qs(b,s,a,be)
  if e and e[2] in m:m.remove(e[2]);m.insert(0,e[2])
- m.sort(key=lambda x:-len(x[1]))
+ km=K.get(d)
+ m.sort(key=lambda x:(-len(x[1]),x!=km))
  ao=a;bv=-99999;bm=m[0]
  for x in m:
   v=-sr(ap(b,x),-s,d-1,-be,-a)
   if v>bv:bv=v;bm=x
   if v>a:a=v
-  if a>=be:break
- TT[k]=(bv,1 if a>=be else 2 if bv<=ao else 0,bm)
+  if a>=be:K[d]=x;break
+ TT[k]=(bv,1 if a>=be else 2 if bv<=ao else 0,bm,d)
  return bv
 def root(b,s):
  global ND
  m=gen(b,s)
  if len(m)==1:return m
  if len(TT)>200000:TT.clear()
- ND=0;bm=m[0];d=1
+ ND=0;K.clear();bm=m[0];d=1
  m.sort(key=lambda x:(-len(x[1]),x))
  while 1:
   try:
