@@ -8,7 +8,7 @@ PM=[6*(i//4)+(4 if 2<=F[i][0]<=5 else 0)+(15 if i//4==0 else 0)+(20 if i//4==6 e
 PK=[10 if 2<=F[i][0]<=5 and 2<=i//4<=5 else 0 for i in range(32)]
 V={'.':0,'b':1,'B':2,'w':-1,'W':-2}
 TT={};K={}
-ND=0;LM=20000
+ND=0;LM=99999
 class E(Exception):pass
 def J(b,i,p,s,h,c,o):
  g=0
@@ -52,7 +52,13 @@ def qs(b,s,a,be):
  if v>a:a=v
  m=gen(b,s)
  if not m:return-9999
- if not m[0][1]:return a
+ if not m[0][1]:
+  for x in m:
+   if abs(b[x[0][0]])==1 and F[x[0][-1]][1]==7*(s>0):
+    v=-qs(ap(b,x),-s,-be,-a)
+    if v>=be:return be
+    if v>a:a=v
+  return a
  for x in m:
   v=-qs(ap(b,x),-s,-be,-a)
   if v>=be:return be
@@ -71,9 +77,9 @@ def sr(b,s,d,a,be):
  m=gen(b,s)
  if not m:return-9999-d
  if d<=0:return qs(b,s,a,be)
- if e and e[2] in m:m.remove(e[2]);m.insert(0,e[2])
  km=K.get(d)
  m.sort(key=lambda x:(-len(x[1]),x!=km))
+ if e and e[2] in m:m.remove(e[2]);m.insert(0,e[2])
  ao=a;bv=-99999;bm=m[0]
  for x in m:
   v=-sr(ap(b,x),-s,d-1,-be,-a)
@@ -85,7 +91,7 @@ def sr(b,s,d,a,be):
 def root(b,s):
  global ND
  m=gen(b,s)
- if len(m)==1:return m
+ if len(m)<2:return m
  if len(TT)>200000:TT.clear()
  ND=0;K.clear();bm=m[0];d=1
  m.sort(key=lambda x:(-len(x[1]),x))
